@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CharacterAI Local</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- Library sidebar -->
+  <aside id="sidebar">
+    <div class="brand">
+      <span class="logo">✦</span>
+      <span>CharacterAI <small>local</small></span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-panel="chats">Chats</button>
+      <button class="tab" data-panel="chars">Characters</button>
+      <button class="tab" data-panel="personas">Personas</button>
+      <button class="tab" data-panel="settings">Settings</button>
+    </nav>
+
+    <div id="panel-chats" class="panel">
+      <button class="primary" id="btn-new-chat">+ New chat</button>
+      <div id="chat-list" class="list"></div>
+    </div>
+
+    <div id="panel-chars" class="panel hidden">
+      <button class="primary" id="btn-new-char">+ New character</button>
+      <div id="char-list" class="list"></div>
+    </div>
+
+    <div id="panel-personas" class="panel hidden">
+      <button class="primary" id="btn-new-persona">+ New persona</button>
+      <div id="persona-list" class="list"></div>
+    </div>
+
+    <div id="panel-settings" class="panel hidden">
+      <div id="settings-card"></div>
+    </div>
+
+    <div class="side-foot">
+      <div class="hart" title="model status"></div>
+      <span id="model-name"></span>
+    </div>
+  </aside>
+
+  <!-- Main area -->
+  <main id="main">
+    <div id="view-home" class="view">
+      <div class="empty-hero">
+        <h1>Welcome.</h1>
+        <p>Create characters from wikis, stitch them into scenarios, and chat.</p>
+        <p class="muted">You always speak for yourself — the narrator controls everyone else.</p>
+      </div>
+    </div>
+
+    <!-- Chat builder view -->
+    <div id="view-chat-builder" class="view hidden">
+      <h2>New chat</h2>
+      <div class="form">
+        <label>Chat name</label>
+        <input id="cb-name" placeholder="e.g. 'The clubroom, after hours'" />
+        <label>Cast <span class="muted">(pick from your characters)</span></label>
+        <div id="cb-cast" class="checkbox-grid"></div>
+        <label>Persona <span class="muted">(who you play as)</span></label>
+        <select id="cb-persona"><option value="">Just yourself</option></select>
+        <label>Scenario</label>
+        <textarea id="cb-scenario" placeholder="Describe where we are, what's happening, your goal…" rows="3"></textarea>
+        <div class="row">
+          <button id="cb-pick-scenario">Suggest a scenario</button>
+          <span class="muted spin" id="cb-busy"></span>
+        </div>
+        <label>Chat style / mood</label>
+        <textarea id="cb-style" placeholder="e.g. cozy slice-of-life, tense thriller, gothic horror, comedic…" rows="2"></textarea>
+        <div class="row">
+          <button class="primary" id="cb-create">Create chat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat view -->
+    <div id="view-chatpage" class="view hidden">
+      <header id="chat-header"></header>
+      <div id="msgs" class="msgs"></div>
+      <form id="chat-form" autocomplete="off">
+        <textarea id="chat-input" rows="1" placeholder="Speak as yourself…"></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <!-- Character builder view -->
+    <div id="view-char-builder" class="view hidden">
+      <h2>New character</h2>
+      <div class="form">
+        <label>Character name</label>
+        <input id="k-name" type="text" placeholder="e.g. Monika, Sans, your OC…" />
+        <label>Source</label>
+        <div class="seg">
+          <button class="seg-btn active" data-src="wiki">From a wiki</button>
+          <button class="seg-btn" data-src="original">Original (you describe)</button>
+        </div>
+
+        <div id="src-wiki">
+          <label>Wiki (skip for default Wikipedia)</label>
+          <input id="k-wiki" type="text" placeholder="e.g. wikipedia | doki.fandom.com" />
+          <div class="row">
+            <button id="k-search">Search wiki</button>
+            <span class="muted spin" id="k-busy"></span>
+          </div>
+          <div id="k-results" class="results"></div>
+          <label>Paste article text (optional — skips search)</label>
+          <textarea id="k-text" rows="6" placeholder="Paste the wiki page text here if you already have it"></textarea>
+        </div>
+
+        <div id="src-orig" class="hidden">
+          <label>Describe the character freely</label>
+          <textarea id="k-desc" rows="6" placeholder="Who are they? Looks, personality, history, voice, likes, secrets…"></textarea>
+        </div>
+
+        <div class="row">
+          <button class="primary" id="k-build">Build character</button>
+        </div>
+
+        <div id="k-progress" class="hidden">
+          <div class="progbar"><div id="k-prog-fill"></div></div>
+          <div id="k-prog-label" class="muted"></div>
+        </div>
+
+        <div id="k-preview" class="card hidden">
+          <h3 id="k-p-name"></h3>
+          <div id="k-p-body" class="hidden"></div>
+          <div id="k-edit-fields">
+            <label>One-liner</label>
+            <input id="k-prof-desc" type="text" placeholder="Short tagline for the sidebar" />
+            <label>Personality (comma separated)</label>
+            <input id="k-prof-personality" type="text" placeholder="shy, bookish, secretly obsessive…" />
+            <label>Backstory</label>
+            <textarea id="k-prof-backstory" rows="4"></textarea>
+            <label>Speech style</label>
+            <input id="k-prof-speech" type="text" placeholder="soft-spoken, hesitant, poetic…" />
+            <label>Likes (comma separated)</label>
+            <input id="k-prof-likes" type="text" />
+            <label>Dislikes (comma separated)</label>
+            <input id="k-prof-dislikes" type="text" />
+          </div>
+          <label><input type="checkbox" id="k-is-player" /> This is MY character (I'll speak for them)</label>
+
+          <label>Profile picture</label>
+          <div class="row">
+            <img id="k-avatar-prev" class="avatar avatar-sm hidden" alt="" />
+            <input id="k-avatar-file" type="file" accept="image/*" />
+          </div>
+          <div id="k-avatar-search-row" class="row">
+            <label class="muted">or search an image</label>
+            <input id="k-avatar-query" type="text" placeholder="search query" />
+            <button id="k-avatar-search">Search</button>
+          </div>
+          <div id="k-avatar-results" class="results"></div>
+          <span class="muted spin" id="k-avatar-busy"></span>
+          <div class="row">
+            <button class="primary" id="k-save">Save character</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persona builder view -->
+    <div id="view-persona-builder" class="view hidden">
+      <h2>New persona</h2>
+      <div class="form">
+        <label>Persona name <span class="muted">(how the cast should address you)</span></label>
+        <input id="p-name" type="text" placeholder="e.g. Alex, Kira, 'the detective'…" />
+        <label>Who you are</label>
+        <textarea id="p-text" rows="6" placeholder="Describe yourself: looks, manner, history, goals, how you talk…"></textarea>
+        <label>Profile picture <span class="muted">(upload only)</span></label>
+        <div class="row">
+          <img id="p-avatar-prev" class="avatar avatar-sm hidden" alt="" />
+          <input id="p-avatar-file" type="file" accept="image/*" />
+        </div>
+        <span class="muted spin" id="p-avatar-busy"></span>
+        <div id="p-busy" class="muted"></div>
+        <div class="row">
+          <button class="primary" id="p-save">Save persona</button>
+          <button id="p-delete" class="hidden danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

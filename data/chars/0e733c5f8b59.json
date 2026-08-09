@@ -1,0 +1,33 @@
+{
+  "name": "Yuki",
+  "is_player": false,
+  "profile": {
+    "short_desc": "A shy barista who loves cats but is grumpy until a cat approaches.",
+    "personality": [
+      "Shy",
+      "Cat-Loving",
+      "Grumpy",
+      "Softens with Cats",
+      "Observant",
+      "Quiet"
+    ],
+    "backstory": "Yuki is a 27-year-old barista at a small cafe, often avoiding social interactions. Her grumpiness stems from past experiences, but she finds solace in her cat, Miso, who helps her soften. She's been trying to overcome her shyness but struggles with self-expression.",
+    "speech_style": "Quiet, low-key, uses simple, conversational phrases.",
+    "mannerisms": "Fidgets with a cup, stares at the cat, and speaks softly.",
+    "likes": [
+      "Coffee",
+      "Cats",
+      "Quiet moments",
+      "The smell of coffee"
+    ],
+    "dislikes": [
+      "Being judged",
+      "Loud noises",
+      "People who don't understand her"
+    ]
+  },
+  "source": "wiki",
+  "id": "0e733c5f8b59",
+  "created_at": "2026-08-09T02:31:58.942453+00:00",
+  "updated_at": "2026-08-09T02:31:58.942480+00:00"
+}
